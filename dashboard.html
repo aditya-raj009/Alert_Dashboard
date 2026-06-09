@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Broadcast Dashboard</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Rajdhani:wght@400;600;700&display=swap');
+
+  :root {
+    --bg: #050a0f;
+    --surface: #0a1420;
+    --card: #0d1a28;
+    --border: #1a3050;
+    --accent: #00d4ff;
+    --accent2: #ff6b35;
+    --green: #00ff88;
+    --red: #ff3355;
+    --yellow: #ffd700;
+    --text: #c8e0f0;
+    --muted: #4a6a8a;
+    --glow: 0 0 20px rgba(0, 212, 255, 0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Rajdhani', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 30px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 20px;
+    box-shadow: var(--glow);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+  }
+
+  .logo-icon {
+    width: 48px;
+    height: 48px;
+    background: linear-gradient(135deg, var(--accent), #0088aa);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(0,212,255,0.4); }
+    50% { box-shadow: 0 0 0 12px rgba(0,212,255,0); }
+  }
+
+  .logo-text h1 {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .logo-text p {
+    font-size: 13px;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  #connection-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    transition: all 0.3s;
+  }
+
+  #connection-status.connected {
+    background: rgba(0, 255, 136, 0.1);
+    border-color: var(--green);
+    color: var(--green);
+  }
+
+  #connection-status.disconnected {
+    background: rgba(255, 51, 85, 0.1);
+    border-color: var(--red);
+    color: var(--red);
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    animation: blink 1s infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  /* Connect Panel */
+  #connect-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+
+  #connect-panel h3 {
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .connect-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  input[type="text"] {
+    flex: 1;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  input[type="text"]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,212,255,0.1);
+  }
+
+  .btn {
+    padding: 12px 24px;
+    border-radius: 8px;
+    border: none;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--bg);
+  }
+
+  .btn-primary:hover {
+    background: #00b8d9;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 20px rgba(0,212,255,0.3);
+  }
+
+  .btn-danger {
+    background: var(--red);
+    color: white;
+  }
+
+  .btn-danger:hover {
+    background: #cc2244;
+  }
+
+  /* Stats Grid */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+  }
+
+  .stat-card.blue::before { background: var(--accent); }
+  .stat-card.orange::before { background: var(--accent2); }
+  .stat-card.green::before { background: var(--green); }
+
+  .stat-value {
+    font-size: 42px;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    margin: 8px 0;
+  }
+
+  .stat-card.blue .stat-value { color: var(--accent); }
+  .stat-card.orange .stat-value { color: var(--accent2); }
+  .stat-card.green .stat-value { color: var(--green); }
+
+  .stat-label {
+    font-size: 13px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* Main Grid */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 20px;
+  }
+
+  /* Compose Panel */
+  .compose-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+  }
+
+  .panel-title {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  textarea {
+    width: 100%;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 16px;
+    border-radius: 8px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 16px;
+    resize: vertical;
+    min-height: 120px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,212,255,0.1);
+  }
+
+  .message-options {
+    display: flex;
+    gap: 12px;
+    margin-top: 12px;
+    align-items: center;
+  }
+
+  .priority-select {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .btn-send {
+    flex: 1;
+    background: linear-gradient(135deg, var(--accent), #0088aa);
+    color: var(--bg);
+    font-size: 16px;
+    padding: 12px;
+  }
+
+  .btn-send:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 25px rgba(0,212,255,0.35);
+  }
+
+  .btn-send:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* Quick Messages */
+  .quick-msgs {
+    margin-top: 20px;
+  }
+
+  .quick-btn {
+    display: inline-block;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    cursor: pointer;
+    margin: 4px;
+    transition: all 0.2s;
+    font-family: 'Rajdhani', sans-serif;
+  }
+
+  .quick-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(0,212,255,0.08);
+  }
+
+  /* Message Log */
+  #log-container {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-top: 20px;
+  }
+
+  .log-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  #message-log {
+    max-height: 300px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .log-entry {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 10px 14px;
+    background: var(--card);
+    border-radius: 8px;
+    border-left: 3px solid var(--border);
+    animation: slideIn 0.3s ease;
+    font-size: 14px;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-10px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .log-entry.broadcast { border-left-color: var(--accent); }
+  .log-entry.system { border-left-color: var(--green); }
+  .log-entry.urgent { border-left-color: var(--yellow); }
+
+  .log-time {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+    margin-top: 2px;
+  }
+
+  .log-text { flex: 1; line-height: 1.4; }
+
+  /* Clients Panel */
+  .clients-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+  }
+
+  #clients-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 12px;
+    max-height: 400px;
+    overflow-y: auto;
+  }
+
+  .client-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    background: var(--card);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    animation: slideIn 0.3s ease;
+  }
+
+  .client-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--green);
+    flex-shrink: 0;
+    animation: blink 2s infinite;
+  }
+
+  .client-name {
+    font-weight: 600;
+    font-size: 15px;
+  }
+
+  .empty-state {
+    text-align: center;
+    color: var(--muted);
+    padding: 30px;
+    font-size: 14px;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--card); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  .char-count {
+    font-size: 12px;
+    color: var(--muted);
+    text-align: right;
+    margin-top: 6px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  @media (max-width: 768px) {
+    .main-grid { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .connect-row { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrapper">
+  <!-- Header -->
+  <header>
+    <div class="logo">
+      <div class="logo-icon">📡</div>
+      <div class="logo-text">
+        <h1>Broadcast Dashboard</h1>
+        <p>Network Message Controller</p>
+      </div>
+    </div>
+    <div id="connection-status" class="disconnected">
+      <span class="status-dot"></span>
+      <span id="status-text">Disconnected</span>
+    </div>
+  </header>
+
+  <!-- Connect Panel -->
+  <div id="connect-panel">
+    <h3>🔌 Server Connection</h3>
+    <div class="connect-row">
+      <input type="text" id="server-ip" placeholder="Enter Server IP (e.g., 192.168.1.100)" value="localhost">
+      <button class="btn btn-primary" onclick="connectToServer()">Connect</button>
+      <button class="btn btn-danger" onclick="disconnect()" id="disconnect-btn" style="display:none">Disconnect</button>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card blue">
+      <div class="stat-label">Connected Computers</div>
+      <div class="stat-value" id="client-count">0</div>
+    </div>
+    <div class="stat-card orange">
+      <div class="stat-label">Messages Sent</div>
+      <div class="stat-value" id="msg-count">0</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-label">Server Status</div>
+      <div class="stat-value" style="font-size:24px;padding-top:10px" id="server-status">⚫ OFF</div>
+    </div>
+  </div>
+
+  <!-- Main Grid -->
+  <div class="main-grid">
+    <div>
+      <!-- Compose -->
+      <div class="compose-panel">
+        <div class="panel-title">✍️ Compose Message</div>
+        <textarea id="message-input" placeholder="Type your message here... (will be sent to all connected computers)" maxlength="500"></textarea>
+        <div class="char-count"><span id="char-counter">0</span>/500</div>
+        
+        <div class="message-options">
+          <select class="priority-select" id="priority">
+            <option value="normal">📢 Normal</option>
+            <option value="urgent">⚠️ Urgent</option>
+          </select>
+          <button class="btn btn-send" onclick="sendMessage()" id="send-btn" disabled>
+            🚀 Send to All
+          </button>
+        </div>
+
+        <div class="quick-msgs">
+          <div class="panel-title" style="margin-bottom:8px">⚡ Quick Messages</div>
+          <span class="quick-btn" onclick="setMsg('Meeting is about to start - everyone get ready!')">📅 Meeting Alert</span>
+          <span class="quick-btn" onclick="setMsg('Lunch break - please return in 30 minutes')">🍔 Lunch Break</span>
+          <span class="quick-btn" onclick="setMsg('System update in progress - please save your work!')">💾 System Update</span>
+          <span class="quick-btn" onclick="setMsg('Server will restart - please log out within 5 minutes')">🔄 Server Restart</span>
+          <span class="quick-btn" onclick="setMsg('Office closing early today at 4 PM')">🏠 Early Close</span>
+          <span class="quick-btn" onclick="setMsg('Network maintenance is in progress')">🔧 Maintenance</span>
+        </div>
+      </div>
+
+      <!-- Log -->
+      <div id="log-container">
+        <div class="log-header">
+          <div class="panel-title" style="margin:0">📋 Activity Log</div>
+          <button class="btn" style="padding:6px 12px;font-size:12px;background:var(--card);border:1px solid var(--border);color:var(--muted)" onclick="clearLog()">Clear</button>
+        </div>
+        <div id="message-log">
+          <div class="empty-state">Connect to server...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Clients Panel -->
+    <div class="clients-panel">
+      <div class="panel-title">💻 Connected Computers</div>
+      <div id="clients-list">
+        <div class="empty-state">
+          <div style="font-size:32px;margin-bottom:8px">🖥️</div>
+          No computers connected.<br>Run client.py on other computers.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let ws = null;
+  let msgCount = 0;
+  let clients = [];
+
+  // Character counter
+  document.getElementById('message-input').addEventListener('input', function() {
+    document.getElementById('char-counter').textContent = this.value.length;
+  });
+
+  function connectToServer() {
+    const ip = document.getElementById('server-ip').value.trim() || 'localhost';
+    const uri = `ws://${ip}:8765`;
+    
+    addLog(`🔌 Connecting to ${uri}...`, 'system');
+    
+    try {
+      ws = new WebSocket(uri);
+      
+      ws.onopen = () => {
+        setStatus(true);
+        addLog('✅ Connected to server!', 'system');
+        document.getElementById('send-btn').disabled = false;
+        document.getElementById('disconnect-btn').style.display = 'block';
+        
+        // Request client list
+        ws.send(JSON.stringify({ type: 'get_clients' }));
+      };
+      
+      ws.onmessage = (event) => {
+        const data = JSON.parse(event.data);
+        handleMessage(data);
+      };
+      
+      ws.onclose = () => {
+        setStatus(false);
+        document.getElementById('send-btn').disabled = true;
+        document.getElementById('disconnect-btn').style.display = 'none';
+        addLog('🔴 Connection to server lost', 'system');
+        updateClientsList([]);
+      };
+      
+      ws.onerror = () => {
+        addLog('❌ Connection error! Is the server running?', 'system');
+      };
+      
+    } catch(e) {
+      addLog('❌ WebSocket error: ' + e.message, 'system');
+    }
+  }
+
+  function disconnect() {
+    if (ws) {
+      ws.close();
+      ws = null;
+    }
+  }
+
+  function handleMessage(data) {
+    if (data.type === 'welcome') {
+      addLog(`👋 Dashboard connected as: ${data.client_name}`, 'system');
+    } else if (data.type === 'client_list') {
+      clients = data.clients;
+      updateClientsList(data.clients);
+      document.getElementById('client-count').textContent = data.count;
+    } else if (data.type === 'system') {
+      addLog(data.message, 'system');
+      if (data.connected_count !== undefined) {
+        document.getElementById('client-count').textContent = data.connected_count;
+      }
+    } else if (data.type === 'broadcast') {
+      const priority = data.priority === 'urgent' ? 'urgent' : 'broadcast';
+      addLog(`${data.priority === 'urgent' ? '⚠️' : '📢'} Sent: "${data.message}"`, priority);
+    }
+  }
+
+  function sendMessage() {
+    const msg = document.getElementById('message-input').value.trim();
+    const priority = document.getElementById('priority').value;
+    
+    if (!msg) {
+      document.getElementById('message-input').focus();
+      return;
+    }
+    
+    if (!ws || ws.readyState !== WebSocket.OPEN) {
+      addLog('❌ Please connect to the server first!', 'system');
+      return;
+    }
+    
+    ws.send(JSON.stringify({
+      type: 'dashboard',
+      message: msg,
+      priority: priority
+    }));
+    
+    msgCount++;
+    document.getElementById('msg-count').textContent = msgCount;
+    document.getElementById('message-input').value = '';
+    document.getElementById('char-counter').textContent = '0';
+  }
+
+  function setMsg(text) {
+    document.getElementById('message-input').value = text;
+    document.getElementById('char-counter').textContent = text.length;
+    document.getElementById('message-input').focus();
+  }
+
+  function setStatus(connected) {
+    const el = document.getElementById('connection-status');
+    const txt = document.getElementById('status-text');
+    const srv = document.getElementById('server-status');
+    
+    if (connected) {
+      el.className = 'connected';
+      txt.textContent = 'Connected';
+      srv.textContent = '🟢 ON';
+    } else {
+      el.className = 'disconnected';
+      txt.textContent = 'Disconnected';
+      srv.textContent = '⚫ OFF';
+      document.getElementById('client-count').textContent = '0';
+    }
+  }
+
+  function updateClientsList(clientArr) {
+    const container = document.getElementById('clients-list');
+    
+    if (!clientArr || clientArr.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div style="font-size:32px;margin-bottom:8px">🖥️</div>
+          No computers connected.<br>
+          <code style="color:var(--accent);font-size:12px">python client.py [server-ip]</code><br>
+          Run on other computers.
+        </div>`;
+      return;
+    }
+    
+    container.innerHTML = clientArr.map((c, i) => `
+      <div class="client-item">
+        <div class="client-dot"></div>
+        <div>
+          <div class="client-name">${c.name}</div>
+          <div style="font-size:11px;color:var(--muted);font-family:JetBrains Mono,monospace">ID: ${String(c.id).slice(-6)}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function addLog(text, type = 'broadcast') {
+    const log = document.getElementById('message-log');
+    const now = new Date().toLocaleTimeString('en-IN', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+    
+    // Remove empty state placeholder
+    const empty = log.querySelector('.empty-state');
+    if (empty) empty.remove();
+    
+    const entry = document.createElement('div');
+    entry.className = `log-entry ${type}`;
+    entry.innerHTML = `
+      <div class="log-time">${now}</div>
+      <div class="log-text">${text}</div>
+    `;
+    
+    log.insertBefore(entry, log.firstChild);
+    
+    // Keep max 50 log entries
+    while (log.children.length > 50) {
+      log.removeChild(log.lastChild);
+    }
+  }
+
+  function clearLog() {
+    document.getElementById('message-log').innerHTML = '<div class="empty-state">Log cleared</div>';
+  }
+
+  // Send message with Enter key
+  document.getElementById('message-input').addEventListener('keydown', function(e) {
+    if (e.ctrlKey && e.key === 'Enter') sendMessage();
+  });
+</script>
+</body>
+</html>
